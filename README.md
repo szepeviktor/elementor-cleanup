@@ -28,7 +28,7 @@ admin interface.
 
 ## What it removes
 
-The plugin currently targets **38 sources of Elementor admin noise**, including:
+The plugin currently targets **39 sources of Elementor admin noise**, including:
 
 - usage tracking and tracking prompts;
 - activation redirects, onboarding, welcome popovers, checklists, and free-trial

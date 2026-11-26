@@ -10,6 +10,14 @@
  */
 
 namespace {
+    // Hide the database update completion notice.
+    add_filter(
+        'pre_option_elementor_elementor_updater_completed',
+        static function (): int {
+            return 0;
+        }
+    );
+
     // Keep Elementor usage tracking disabled regardless of saved options.
     add_filter(
         'pre_option_elementor_allow_tracking',
@@ -265,11 +273,22 @@ namespace {
         1
     );
 
-    // Block obsolete or promotional Elementor One screens before they redirect externally.
+    // Redirect before WordPress checks access to the removed promotional menu pages.
     add_action(
-        'admin_init',
+        'init',
         static function (): void {
-            $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+            global $pagenow;
+
+            if (! is_admin()
+                || 'admin.php' !== $pagenow
+                || ! current_user_can('manage_options')
+            ) {
+                return;
+            }
+
+            $page = isset($_GET['page']) && is_string($_GET['page'])
+                ? sanitize_key(wp_unslash($_GET['page']))
+                : '';
 
             if ('elementor-one-upgrade' === $page || 'elementor-home' === $page) {
                 wp_safe_redirect(admin_url('admin.php?page=elementor'));
@@ -839,6 +858,8 @@ namespace Elementor\Modules\Announcements {
 namespace Elementor\Modules\Checklist {
     class Module
     {
+        public const VISIBILITY_SWITCH_ID = 'show_launchpad_checklist';
+
         private static $instance = null;
 
         public static function instance()
